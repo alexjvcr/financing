@@ -14,16 +14,23 @@ class ReportController extends Controller
     private const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
     /**
-     * Índice de todos los reportes, disponibles o anunciados.
+     * Índice de los reportes a los que el usuario tiene acceso.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('reportes.index', ['reports' => ReportCatalog::menu()]);
+        $reports = array_values(array_filter(
+            ReportCatalog::menu(),
+            fn (array $report): bool => $request->user()->hasPermission('reportes.'.$report['slug']),
+        ));
+
+        abort_if($reports === [], 403, 'No tiene acceso a ningún reporte. Solicite el acceso a un administrador.');
+
+        return view('reportes.index', ['reports' => $reports]);
     }
 
     public function show(Request $request, string $slug): View
     {
-        $report = $this->report($slug);
+        $report = $this->report($request, $slug);
         $filters = $report->filters($request->query());
 
         return view($report->view(), [
@@ -35,7 +42,7 @@ class ReportController extends Controller
 
     public function download(Request $request, string $slug): BinaryFileResponse
     {
-        $report = $this->report($slug);
+        $report = $this->report($request, $slug);
         $data = $report->build($report->filters($request->query()));
 
         // Dentro de storage para que el grupo de aplicaciones de IIS siempre pueda escribirlo.
@@ -51,8 +58,12 @@ class ReportController extends Controller
             ->deleteFileAfterSend();
     }
 
-    private function report(string $slug): Report
+    private function report(Request $request, string $slug): Report
     {
-        return ReportCatalog::find($slug) ?? abort(404);
+        $report = ReportCatalog::find($slug) ?? abort(404);
+
+        abort_unless($request->user()->hasPermission('reportes.'.$slug), 403, 'No tiene acceso a este reporte. Solicite el acceso a un administrador.');
+
+        return $report;
     }
 }

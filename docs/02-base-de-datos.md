@@ -237,7 +237,9 @@ Bitácora antigua de cambios de tasa por número de préstamo. Solo lectura; la 
 
 | Tabla | Uso |
 |---|---|
-| `users` | Usuarios (creados al primer acceso con AD): `id`, `name`, `email` (único), `email_verified_at`, `password`, `remember_token`, timestamps |
+| `users` | Usuarios (creados al primer acceso con AD o desde *Usuarios y accesos*): `id`, `name`, `email` (único), `email_verified_at`, `password`, `remember_token`, `permisos_concedidos` y `permisos_denegados` (JSON, excepciones por usuario), timestamps |
+| `roles` | Roles de acceso: `clave` (única: `administrativo`, `operaciones`, `consultas`), `nombre`, `descripcion`, `es_administrador` (acceso total) y `permisos` (JSON con las opciones de menú). La migración los siembra |
+| `usuario_roles` | Roles de cada usuario: `user_id`, `rol_id` (únicos juntos; un usuario puede tener varios roles) |
 | `sessions` | Sesiones (`SESSION_DRIVER=database`): `id` (PK), `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity` |
 | `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` | Infraestructura de Laravel |
 | `migrations` | Control de migraciones (14 registradas) |
@@ -265,6 +267,7 @@ Orden de ejecución (carpeta `database/migrations`):
 | `2026_11_19_235955_add_calculation_conditions_to_lineas_and_prestamos` | Agrega `meses_gracia` y `porcentaje_global` a `lineas_prestamos` y las condiciones de cálculo opcionales (todas nulas) a `prestamos` |
 | `2026_12_01_155203_add_codigo_banco_and_moneda_to_lineas_bancos_table` | Agrega `lineas_bancos.codigo_banco` char(20) nulo y `moneda` char(5) (def. `USD`) |
 | `2026_12_01_155204_add_banco_and_numero_documento_to_recibos_table` | Agrega `recibos.banco_id` (FK nula a `lineas_bancos`) y `recibos.numero_documento` |
+| `2026_12_01_163439_create_roles_and_user_access_tables` | Crea `roles` (con los 3 roles sembrados) y `usuario_roles`, y agrega `users.permisos_concedidos` / `permisos_denegados` |
 
 > `planpagos` y `bitacora_cambio_tasas` no tienen migración: ya existían y no se tocan.
 > `migrate --pretend` muestra `CREATE TABLE` para las tablas preexistentes porque no ejecuta las consultas de existencia; en la ejecución real se omiten.

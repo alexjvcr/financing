@@ -68,9 +68,11 @@
     <section class="card section-gap">
         <div class="card-header">
             <h2 class="card-title">Recibos <span class="count-badge">{{ $receipts->total() }}</span></h2>
-            <a href="{{ route('recibos.pagos') }}" class="btn btn-primary"><x-icon name="plus" /> Registrar pago</a>
+            @can('permiso', 'pagos')
+                <a href="{{ route('recibos.pagos') }}" class="btn btn-primary"><x-icon name="plus" /> Registrar pago</a>
+            @endcan
         </div>
-        <p class="pane-note">Para registrar un pago use "Pagos de recibos" o la pestaña "Registrar recibo" del sub préstamo.</p>
+        <p class="pane-note">@can('permiso', 'pagos')Para registrar un pago use "Pagos de recibos" o la pestaña "Registrar recibo" del sub préstamo.@else Listado de los recibos registrados.@endcan</p>
 
         @if ($receipts->isEmpty())
             <p class="empty">No hay recibos con estos filtros.</p>

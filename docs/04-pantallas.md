@@ -1,6 +1,6 @@
 # 04 · Pantallas
 
-Todas las pantallas (excepto el login) exigen sesión. Los textos de la interfaz están en español y el formato de fecha lo define `DATE_FORMAT` (por defecto `dd/mm/aaaa`). En esta versión **todo usuario autenticado puede usar todas las funciones** (los roles están pendientes).
+Todas las pantallas (excepto el login) exigen sesión. Los textos de la interfaz están en español y el formato de fecha lo define `DATE_FORMAT` (por defecto `dd/mm/aaaa`). El acceso a cada opción del menú depende de los **roles y permisos** del usuario (ver la sección 9); sin acceso se muestra la página "Sin acceso" (403).
 
 ## 0. Menú lateral
 
@@ -18,7 +18,8 @@ Todas las pantallas (excepto el login) exigen sesión. Los textos de la interfaz
 | Reportes | └ Alertas de vencimiento | `/reportes/alertas-vencimiento` | Activa |
 | Reportes | └ Ciclo de conversión de efectivo | `/reportes/ciclo-conversion-efectivo` | Activa |
 | Configuración | Empresas · Bancos · Líneas de crédito · Tipos de tasa · Tipos de pago | `/empresas` · `/bancos` · `/lineas` · `/tipos-tasa` · `/tipos-pago` | Activas |
-| Administración | Roles y permisos · Auditoría | — | **Pronto** |
+| Administración | Roles y permisos · Usuarios y accesos | `/administracion/roles` · `/administracion/usuarios` | Activas (solo administrativos) |
+| Administración | Auditoría | — | **Pronto** |
 
 Pie del menú: nombre y correo del usuario y **Cerrar sesión**. La cabecera tiene el botón de menú (ocultar/mostrar), el selector de tema claro/oscuro (se recuerda en el navegador) y el menú de usuario (también con **Cerrar sesión**). Las opciones "Pronto" aparecen atenuadas y no se pueden abrir.
 
@@ -142,6 +143,22 @@ Campos: **Nombre** y **Valor base (%)**. Cada cambio del valor base queda en un 
 Campos: **Código** (hasta 5 caracteres alfanuméricos, se guarda en mayúsculas, único sin distinguir mayúsculas), **Nombre**, **Descripción** y **Reduce el saldo** (Sí/No). Columnas: código, nombre, descripción, reduce el saldo y **Origen** (*Sistema* / *Propio*).
 - Los 6 del sistema (PP, PI, CT, PA, PC, OT) **no se pueden borrar ni cambiar su código o su efecto**, pero sí su nombre y descripción.
 - Los tipos propios (por ejemplo `SG = Seguro`) se usan como **otros rubros** en el recibo y no se pueden borrar si ya tienen líneas de detalle.
+
+## 6.1 Roles y permisos (`/administracion/roles` y `/administracion/usuarios`)
+Solo para el rol **Administrativo**. El acceso se controla por **opción de menú** (un permiso por opción; cada reporte es un permiso propio).
+
+| Rol | Acceso |
+|---|---|
+| **Administrativo** | Todo, incluida esta administración. No se puede editar ni restringir. |
+| **Operaciones** | Dashboard, Sub Préstamo (crear, editar, revisiones), Recibos, Pagos de recibos y Líneas de crédito. |
+| **Consultas** | Solo los 5 reportes: Posición consolidada de deuda, Flujo de efectivo, Estado de cuenta, Alertas de vencimiento y Ciclo de conversión de efectivo. |
+
+- **Roles y permisos:** muestra cada rol con sus opciones; en Operaciones y Consultas se marcan o desmarcan opciones y se guarda.
+- **Usuarios y accesos:** lista de usuarios con sus roles. **Agregar usuario del dominio** lo da de alta antes de su primer inicio de sesión (si no, se crea solo al entrar, sin ningún acceso). **Editar accesos** asigna uno o varios roles (el usuario recibe la suma) y, por cada opción, una excepción: *Según rol*, *Conceder* o *Denegar* (denegar gana sobre lo que dé el rol).
+- Un administrativo no puede quitarse a sí mismo ese rol.
+- Quien entra sin el Dashboard va a la primera opción que sí tiene; sin ninguna opción ve "Sin acceso".
+- Asignación inicial: `c-aljimenez` = Administrativo; `c-cvindas` = Operaciones + Consultas (seeder `AccesoInicialSeeder`, se puede repetir sin duplicar).
+- Dentro del sub préstamo, la pestaña "Registrar recibo" exige *Pagos de recibos*, "Revisión de tasa o plazo" exige *Sub Préstamo* y los botones **Anular** exigen *Anulaciones*.
 
 ## 7. Mensajes y confirmaciones
 

@@ -51,7 +51,7 @@
 - **Moneda:** los montos se muestran con `$` fijo; los totales se separan por moneda pero sin conversión.
 - **Nombre de la columna `fecha_vencmiento`:** conserva el error ortográfico original de la base.
 - **Línea BCT:** su plazo máximo es 12 meses pero sus sub préstamos son de 96; no se valida.
-- **Roles:** cualquier usuario autenticado puede ejecutar todas las operaciones.
+- **Roles:** el acceso se controla por opción de menú con roles (Administrativo, Operaciones, Consultas) y excepciones por usuario; ver `docs/04-pantallas.md` sección 6.1.
 - **Dashboard:** los textos dicen "sub préstamo"; el login conserva "Préstamos pasivos y líneas de crédito" (describe el tipo de operación).
 
 ## 3. Lecciones aprendidas / incidentes
@@ -79,7 +79,7 @@
 5. Decidir el destino de `planpagos` y `bitacora_cambio_tasas` (archivar o eliminar).
 
 ### Seguridad y control
-6. **Roles y permisos** (grupos de AD → roles) y habilitar la opción del menú.
+6. ~~**Roles y permisos**~~ (hecho el 2026-12-01: roles Administrativo, Operaciones y Consultas, con excepciones por usuario). Pendiente: **mapear grupos de AD a roles** (hoy los roles se asignan a mano en *Usuarios y accesos*).
 7. **Auditoría general** de ediciones de líneas, sub préstamos y catálogos (tabla de cambios con valor anterior y nuevo) y habilitar la opción del menú.
 8. Cambiar `sa` por un login SQL con permisos solo sobre `Lineas`.
 9. Instalar la CA de la empresa y poner `LDAP_VERIFY_CERTIFICATE=true`.

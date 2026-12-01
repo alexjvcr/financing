@@ -20,60 +20,83 @@
                 </div>
 
                 <nav class="sidebar-nav" aria-label="Menú principal">
-                    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
-                        <x-icon name="dashboard" /> Dashboard
-                    </a>
-                    <a href="{{ route('prestamos.index') }}" class="nav-link {{ request()->routeIs('prestamos.*', 'recibos.anular', 'revisiones.*') ? 'is-active' : '' }}">
-                        <x-icon name="banknote" /> Sub Préstamo
-                    </a>
-                    <a href="{{ route('recibos.index') }}" class="nav-link {{ request()->routeIs('recibos.index') ? 'is-active' : '' }}">
-                        <x-icon name="file-text" /> Recibos
-                    </a>
-                    <a href="{{ route('recibos.pagos') }}" class="nav-link {{ request()->routeIs('recibos.pagos') ? 'is-active' : '' }}">
-                        <x-icon name="dollar" /> Pagos de recibos
-                    </a>
-                    <a href="{{ route('anulaciones.index') }}" class="nav-link {{ request()->routeIs('anulaciones.index') ? 'is-active' : '' }}">
-                        <x-icon name="x" /> Anulaciones
-                    </a>
+                    @php
+                        $menuUser = auth()->user();
+                        $menuReports = array_values(array_filter(\App\Reports\ReportCatalog::menu(), fn (array $report): bool => $menuUser->hasPermission('reportes.'.$report['slug'])));
+                        $menuSettings = array_values(array_filter([
+                            ['empresas', 'empresas.*', 'empresas.index', 'building', 'Empresas'],
+                            ['bancos', 'bancos.*', 'bancos.index', 'layers', 'Bancos'],
+                            ['lineas', 'lineas.*', 'lineas.index', 'calendar', 'Líneas de crédito'],
+                            ['tipos-tasa', 'tipos-tasa.*', 'tipos-tasa.index', 'activity', 'Tipos de tasa'],
+                            ['tipos-pago', 'tipos-pago.*', 'tipos-pago.index', 'dollar', 'Tipos de pago'],
+                        ], fn (array $item): bool => $menuUser->hasPermission($item[0])));
+                    @endphp
 
-                    <p class="nav-section">Reportes</p>
-                    <a href="{{ route('reportes.index') }}" class="nav-link {{ request()->routeIs('reportes.index') ? 'is-active' : '' }}">
-                        <x-icon name="trending-up" /> Reportes
-                    </a>
-                    @foreach (\App\Reports\ReportCatalog::menu() as $report)
-                        @if ($report['available'])
-                            <a href="{{ route('reportes.show', $report['slug']) }}" class="nav-link nav-sub {{ request()->route('slug') === $report['slug'] ? 'is-active' : '' }}">
-                                <x-icon :name="$report['icon']" /> {{ $report['title'] }}
-                            </a>
-                        @else
-                            <span class="nav-link nav-sub is-disabled" aria-disabled="true" title="Disponible próximamente">
-                                <x-icon :name="$report['icon']" /> {{ $report['title'] }} <span class="nav-badge">Pronto</span>
-                            </span>
-                        @endif
-                    @endforeach
-
-                    <p class="nav-section">Configuración</p>
-                    @foreach ([
-                        ['empresas.*', 'empresas.index', 'building', 'Empresas'],
-                        ['bancos.*', 'bancos.index', 'layers', 'Bancos'],
-                        ['lineas.*', 'lineas.index', 'calendar', 'Líneas de crédito'],
-                        ['tipos-tasa.*', 'tipos-tasa.index', 'activity', 'Tipos de tasa'],
-                        ['tipos-pago.*', 'tipos-pago.index', 'dollar', 'Tipos de pago'],
-                    ] as [$pattern, $routeName, $icon, $label])
-                        <a href="{{ route($routeName) }}" class="nav-link {{ request()->routeIs($pattern) ? 'is-active' : '' }}">
-                            <x-icon :name="$icon" /> {{ $label }}
+                    @can('permiso', 'dashboard')
+                        <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+                            <x-icon name="dashboard" /> Dashboard
                         </a>
-                    @endforeach
+                    @endcan
+                    @can('permiso', 'prestamos')
+                        <a href="{{ route('prestamos.index') }}" class="nav-link {{ request()->routeIs('prestamos.*', 'recibos.anular', 'revisiones.*') ? 'is-active' : '' }}">
+                            <x-icon name="banknote" /> Sub Préstamo
+                        </a>
+                    @endcan
+                    @can('permiso', 'recibos')
+                        <a href="{{ route('recibos.index') }}" class="nav-link {{ request()->routeIs('recibos.index') ? 'is-active' : '' }}">
+                            <x-icon name="file-text" /> Recibos
+                        </a>
+                    @endcan
+                    @can('permiso', 'pagos')
+                        <a href="{{ route('recibos.pagos') }}" class="nav-link {{ request()->routeIs('recibos.pagos') ? 'is-active' : '' }}">
+                            <x-icon name="dollar" /> Pagos de recibos
+                        </a>
+                    @endcan
+                    @can('permiso', 'anulaciones')
+                        <a href="{{ route('anulaciones.index') }}" class="nav-link {{ request()->routeIs('anulaciones.index') ? 'is-active' : '' }}">
+                            <x-icon name="x" /> Anulaciones
+                        </a>
+                    @endcan
 
-                    <p class="nav-section">Administración</p>
-                    @foreach ([
-                        ['lock', 'Roles y permisos'],
-                        ['eye', 'Auditoría'],
-                    ] as [$icon, $label])
+                    @if ($menuReports !== [])
+                        <p class="nav-section">Reportes</p>
+                        <a href="{{ route('reportes.index') }}" class="nav-link {{ request()->routeIs('reportes.index') ? 'is-active' : '' }}">
+                            <x-icon name="trending-up" /> Reportes
+                        </a>
+                        @foreach ($menuReports as $report)
+                            @if ($report['available'])
+                                <a href="{{ route('reportes.show', $report['slug']) }}" class="nav-link nav-sub {{ request()->route('slug') === $report['slug'] ? 'is-active' : '' }}">
+                                    <x-icon :name="$report['icon']" /> {{ $report['title'] }}
+                                </a>
+                            @else
+                                <span class="nav-link nav-sub is-disabled" aria-disabled="true" title="Disponible próximamente">
+                                    <x-icon :name="$report['icon']" /> {{ $report['title'] }} <span class="nav-badge">Pronto</span>
+                                </span>
+                            @endif
+                        @endforeach
+                    @endif
+
+                    @if ($menuSettings !== [])
+                        <p class="nav-section">Configuración</p>
+                        @foreach ($menuSettings as [$permission, $pattern, $routeName, $icon, $label])
+                            <a href="{{ route($routeName) }}" class="nav-link {{ request()->routeIs($pattern) ? 'is-active' : '' }}">
+                                <x-icon :name="$icon" /> {{ $label }}
+                            </a>
+                        @endforeach
+                    @endif
+
+                    @can('permiso', 'administracion')
+                        <p class="nav-section">Administración</p>
+                        <a href="{{ route('roles.index') }}" class="nav-link {{ request()->routeIs('roles.*') ? 'is-active' : '' }}">
+                            <x-icon name="lock" /> Roles y permisos
+                        </a>
+                        <a href="{{ route('usuarios.index') }}" class="nav-link {{ request()->routeIs('usuarios.*') ? 'is-active' : '' }}">
+                            <x-icon name="building" /> Usuarios y accesos
+                        </a>
                         <span class="nav-link is-disabled" aria-disabled="true" title="Disponible próximamente">
-                            <x-icon :name="$icon" /> {{ $label }} <span class="nav-badge">Pronto</span>
+                            <x-icon name="eye" /> Auditoría <span class="nav-badge">Pronto</span>
                         </span>
-                    @endforeach
+                    @endcan
                 </nav>
 
                 <div class="sidebar-footer">

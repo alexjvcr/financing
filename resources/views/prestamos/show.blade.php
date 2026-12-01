@@ -8,10 +8,15 @@
         $latestReceipt = $receipts->first(fn ($receipt) => $receipt->isActive());
         $latestRevision = $revisions->first(fn ($revision) => $revision->isActive());
         $canOperate = ! $schedule->isSettled();
+        $canReceipt = $canOperate && auth()->user()->hasPermission('pagos');
+        $canRevise = $canOperate && auth()->user()->hasPermission('prestamos');
+        $canVoid = auth()->user()->hasPermission('anulaciones');
 
         $tabs = ['plan' => ['calendar', 'Plan de pagos']];
-        if ($canOperate) {
+        if ($canReceipt) {
             $tabs['receipt'] = ['plus', 'Registrar recibo'];
+        }
+        if ($canRevise) {
             $tabs['revision'] = ['percent', 'Revisión de tasa o plazo'];
         }
         $tabs['receipts'] = ['file-text', 'Recibos ('.$receipts->count().')'];
@@ -136,7 +141,7 @@
             </div>
         </section>
 
-        @if ($canOperate)
+        @if ($canReceipt)
             <section class="card tab-pane" data-panel="receipt" role="tabpanel" @if ($activeTab !== 'receipt') hidden @endif>
                 <h2 class="card-title">Registrar recibo</h2>
                 <form method="POST" action="{{ route('prestamos.recibos.store', $loan) }}" class="form-grid" id="receipt-form">
@@ -203,7 +208,9 @@
                     </div>
                 </form>
             </section>
+        @endif
 
+        @if ($canRevise)
             <section class="card tab-pane" data-panel="revision" role="tabpanel" @if ($activeTab !== 'revision') hidden @endif>
                 <h2 class="card-title">Revisión de tasa o plazo</h2>
                 <form method="POST" action="{{ route('prestamos.revisiones.store', $loan) }}" class="form-grid">
@@ -261,7 +268,7 @@
                                     <td class="actions">
                                         @if (! $receipt->isActive())
                                             <span class="badge badge-neutral" title="Anulado el @fechahora($receipt->anulado_at) por {{ $receipt->anulado_por ?? '—' }}: {{ $receipt->motivo_anulacion }}">Anulado</span>
-                                        @elseif ($latestReceipt?->id === $receipt->id)
+                                        @elseif ($canVoid && $latestReceipt?->id === $receipt->id)
                                             <form method="POST" action="{{ route('recibos.anular', $receipt) }}" class="inline-form" data-confirm="¿Anular este recibo? El plan de pagos se recalculará.">
                                                 @csrf
                                                 <input type="text" name="motivo" placeholder="Motivo" required maxlength="255" aria-label="Motivo de anulación">
@@ -325,7 +332,7 @@
                                     <td class="actions">
                                         @if (! $revision->isActive())
                                             <span class="badge badge-neutral">Anulada</span>
-                                        @elseif ($latestRevision?->id === $revision->id)
+                                        @elseif ($canVoid && $latestRevision?->id === $revision->id)
                                             <form method="POST" action="{{ route('revisiones.anular', $revision) }}" class="inline-form" data-confirm="¿Anular esta revisión? El plan de pagos se recalculará.">
                                                 @csrf
                                                 <input type="text" name="motivo" placeholder="Motivo" required maxlength="255" aria-label="Motivo de anulación">

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -31,6 +32,17 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Los usuarios de prueba son administrativos para poder usar toda la aplicación;
+     * para probar otro nivel de acceso se reemplazan sus roles con roles()->sync().
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            $user->roles()->syncWithoutDetaching(Rol::where('clave', Rol::ADMINISTRATOR)->pluck('id')->all());
+        });
     }
 
     /**
