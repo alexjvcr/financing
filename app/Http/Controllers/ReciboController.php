@@ -2,10 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EstadoCuota;
 use App\Enums\TipoRecibo;
+use App\Models\Banco;
+use App\Models\LineaPrestamo;
 use App\Models\Prestamo;
 use App\Models\Recibo;
+use App\Models\TipoPago;
+use App\Services\Lending\LoanScheduleService;
 use App\Services\Lending\ReceiptRegistrar;
+use App\Services\Lending\ScheduleRow;
+use App\Support\DateFormat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +21,7 @@ use Illuminate\View\View;
 
 class ReciboController extends Controller
 {
-    public function __construct(protected ReceiptRegistrar $registrar) {}
+    public function __construct(protected ReceiptRegistrar $registrar, protected LoanScheduleService $schedules) {}
 
     /**
      * Todos los recibos de cada sub préstamo, con búsqueda y filtros.
@@ -46,7 +53,7 @@ class ReciboController extends Controller
             ->first();
 
         return view('recibos.index', [
-            'receipts' => $query->with('prestamo.linea.banco')->orderByDesc('fecha_pago')->orderByDesc('id')->paginate(15)->withQueryString(),
+            'receipts' => $query->with('prestamo.linea.banco', 'banco')->orderByDesc('fecha_pago')->orderByDesc('id')->paginate(15)->withQueryString(),
             'totals' => $totals,
             'term' => $term,
             'type' => $type?->value,
@@ -57,9 +64,84 @@ class ReciboController extends Controller
         ]);
     }
 
+    /**
+     * Pantalla de pagos de recibos: línea de crédito, sub préstamo y cuota pendiente del plan de pagos.
+     */
+    public function payments(): View
+    {
+        $lines = LineaPrestamo::active()->with('banco')->orderBy('nombre')->get()->keyBy('id');
+
+        $loansByLine = $this->schedules->activeSchedules()
+            ->groupBy(fn (array $item): int => $item['loan']->id_lineas_prestamos);
+
+        $catalog = $lines
+            ->filter(fn (LineaPrestamo $line): bool => $loansByLine->has($line->id))
+            ->map(fn (LineaPrestamo $line): array => [
+                'id' => $line->id,
+                'name' => $line->nombre,
+                'bankId' => $line->banco_id,
+                'loans' => $loansByLine[$line->id]->map(fn (array $item): array => [
+                    'id' => $item['loan']->id,
+                    'number' => $item['loan']->numero_prestamo,
+                    'balance' => $item['schedule']->outstandingPrincipal(),
+                    'installments' => $item['schedule']->openInstallments()->values()->map(fn (ScheduleRow $row, int $index): array => [
+                        'number' => $row->number,
+                        'date' => DateFormat::format($row->date),
+                        'principal' => $row->principal,
+                        'interest' => $row->interest,
+                        'overdue' => $row->status === EstadoCuota::Vencida,
+                        'payable' => $index === 0,
+                    ])->all(),
+                ])->values()->all(),
+            ])
+            ->values()
+            ->all();
+
+        return view('recibos.pagos', [
+            'catalog' => $catalog,
+            'types' => TipoRecibo::cases(),
+            'banks' => Banco::orderBy('nombre_banco')->get(),
+            'otherTypes' => TipoPago::where('sistema', false)->orWhere('codigo', TipoPago::OTHER)->orderBy('codigo')->get(),
+        ]);
+    }
+
+    /**
+     * Registra el pago desde la pantalla de pagos de recibos; el sub préstamo viene en el formulario.
+     */
+    public function storePayment(Request $request): RedirectResponse
+    {
+        $data = $request->validate($this->receiptRules(paymentDetailsRequired: true) + [
+            'prestamo_id' => ['required', Rule::exists('prestamos', 'id')],
+        ]);
+
+        return $this->register(Prestamo::findOrFail($data['prestamo_id']), $data, $request);
+    }
+
     public function store(Request $request, Prestamo $prestamo): RedirectResponse
     {
-        $data = $request->validate([
+        $data = $request->validate($this->receiptRules(paymentDetailsRequired: false));
+
+        return $this->register($prestamo, $data, $request);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    protected function register(Prestamo $prestamo, array $data, Request $request): RedirectResponse
+    {
+        $receipt = $this->registrar->register($prestamo, $data, $request->user()->email);
+
+        return redirect()
+            ->route('prestamos.show', $prestamo)
+            ->with('status', 'Recibo registrado: '.$receipt->tipo->label().'.');
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    protected function receiptRules(bool $paymentDetailsRequired): array
+    {
+        return [
             'tipo' => ['required', Rule::enum(TipoRecibo::class)],
             'fecha_pago' => ['required', 'date'],
             'numero_cuota' => ['nullable', 'integer', 'min:1'],
@@ -69,13 +151,9 @@ class ReciboController extends Controller
             'tipo_pago_otros_id' => ['nullable', 'exists:tipos_pago,id'],
             'descripcion_otros' => ['nullable', 'string', 'max:255'],
             'observaciones' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $receipt = $this->registrar->register($prestamo, $data, $request->user()->email);
-
-        return redirect()
-            ->route('prestamos.show', $prestamo)
-            ->with('status', 'Recibo registrado: '.$receipt->tipo->label().'.');
+            'banco_id' => [$paymentDetailsRequired ? 'required' : 'nullable', 'exists:lineas_bancos,id'],
+            'numero_documento' => [$paymentDetailsRequired ? 'required' : 'nullable', 'string', 'max:50'],
+        ];
     }
 
     public function void(Request $request, Recibo $recibo): RedirectResponse

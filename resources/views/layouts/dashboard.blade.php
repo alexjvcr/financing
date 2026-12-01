@@ -29,6 +29,9 @@
                     <a href="{{ route('recibos.index') }}" class="nav-link {{ request()->routeIs('recibos.index') ? 'is-active' : '' }}">
                         <x-icon name="file-text" /> Recibos
                     </a>
+                    <a href="{{ route('recibos.pagos') }}" class="nav-link {{ request()->routeIs('recibos.pagos') ? 'is-active' : '' }}">
+                        <x-icon name="dollar" /> Pagos de recibos
+                    </a>
                     <a href="{{ route('anulaciones.index') }}" class="nav-link {{ request()->routeIs('anulaciones.index') ? 'is-active' : '' }}">
                         <x-icon name="x" /> Anulaciones
                     </a>

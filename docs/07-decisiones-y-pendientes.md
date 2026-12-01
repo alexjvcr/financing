@@ -87,8 +87,8 @@
 11. Habilitar *Windows Authentication* en IIS para entrar sin contraseña.
 
 ### Funcionalidad
-12. **Reportes pendientes:** *Flujo de efectivo proyectado (13 semanas)* (servicio de deuda automático + captura manual de operación y caja mínima), *Ciclo de conversión de efectivo* (requiere una fuente de datos contables), **Estado de cuenta** y comprobante de recibo imprimible. *Posición consolidada de deuda* ya está lista.
-13. **Alertas de vencimiento** (cuotas por vencer y líneas que vencen; pantalla y/o correo).
+12. **Reportes:** ya están listos *Posición consolidada de deuda*, *Flujo de efectivo proyectado (13 semanas)*, *Estado de cuenta*, *Alertas de vencimiento* y *Ciclo de conversión de efectivo* (pantalla y Excel). En flujo de efectivo y ciclo de conversión, las cifras operativas (caja inicial, flujo, ventas, costo y días DIO/DSO/DPO) se indican como supuestos en pantalla y no se guardan; si luego se dispone de datos contables, se pueden guardar o importar. Pendiente: comprobante de recibo imprimible.
+13. **Alertas de vencimiento por correo** (hoy solo en pantalla y Excel).
 14. **Gráficos del dashboard** (calendario de pagos, saldo por banco, evolución de tasas); falta decidir Chart.js o SVG propio.
 15. Parámetro de **formato de montos** (decimales, símbolo) y soporte **multimoneda** completo.
 16. Traducir los mensajes de validación estándar de Laravel (hoy algunos salen en inglés).

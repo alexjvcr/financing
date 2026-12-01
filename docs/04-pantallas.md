@@ -9,10 +9,14 @@ Todas las pantallas (excepto el login) exigen sesión. Los textos de la interfaz
 | — | Dashboard | `/` | Activa |
 | — | Sub Préstamo | `/prestamos` | Activa |
 | — | Recibos | `/recibos` | Activa |
+| — | Pagos de recibos | `/recibos/pagos` | Activa |
 | — | Anulaciones | `/anulaciones` | Activa |
 | Reportes | Reportes (centro de reportes) | `/reportes` | Activa |
 | Reportes | └ Posición consolidada de deuda | `/reportes/posicion-deuda` | Activa |
-| Reportes | └ Flujo de efectivo proyectado (13 semanas) · Ciclo de conversión de efectivo · Estado de cuenta · Alertas de vencimiento | — | **Pronto** |
+| Reportes | └ Flujo de efectivo proyectado (13 semanas) | `/reportes/flujo-efectivo` | Activa |
+| Reportes | └ Estado de cuenta | `/reportes/estado-cuenta` | Activa |
+| Reportes | └ Alertas de vencimiento | `/reportes/alertas-vencimiento` | Activa |
+| Reportes | └ Ciclo de conversión de efectivo | `/reportes/ciclo-conversion-efectivo` | Activa |
 | Configuración | Empresas · Bancos · Líneas de crédito · Tipos de tasa · Tipos de pago | `/empresas` · `/bancos` · `/lineas` · `/tipos-tasa` · `/tipos-pago` | Activas |
 | Administración | Roles y permisos · Auditoría | — | **Pronto** |
 
@@ -74,7 +78,10 @@ Si el formulario de recibo o de revisión devuelve un error, la pestaña corresp
 Listado general de los recibos de **todos** los sub préstamos, del más reciente al más antiguo.
 - **Filtros:** texto (sub préstamo, banco, línea, usuario u observación), **tipo de recibo**, **estado** (activos por defecto / anulados / todos) y **Pagado desde / hasta** (con calendario).
 - **Tarjetas de totales** de los recibos activos según los filtros: cantidad, principal, interés y total (incluye otros rubros).
-- **Tabla:** fecha de pago, sub préstamo (enlace), banco/línea, tipo, cuota, principal, interés, otros, total, usuario, estado y **Ver**. El botón **Registrar recibo** lleva a la lista de sub préstamos (los recibos se registran desde el detalle).
+- **Tabla:** fecha de pago, sub préstamo (enlace), banco/línea, tipo, cuota, banco del pago, documento, principal, interés, otros, total, usuario, estado y **Ver**. El botón **Registrar pago** lleva a Pagos de recibos.
+
+## 4.1 Pagos de recibos (`/recibos/pagos`)
+Formulario para registrar un pago sin entrar al detalle del sub préstamo: se elige la **línea de crédito**, luego el **sub préstamo** de esa línea y la **cuota pendiente** de su plan de pagos (solo la primera pendiente se puede pagar; las siguientes aparecen deshabilitadas). Según el tipo de recibo se rellenan principal e interés. Es obligatorio indicar el **banco del pago** (catálogo Bancos, con su moneda) y el **número de documento**; en la pestaña "Registrar recibo" del sub préstamo ambos son opcionales.
 
 ## 5. Anulaciones (`/anulaciones`)
 Cuatro pestañas y un buscador por sub préstamo, banco o línea. Un aviso recuerda la regla: **se anula del recibo más reciente al más antiguo**.

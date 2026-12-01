@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('recibos')]
 #[Fillable([
     'prestamo_id', 'tipo', 'numero_cuota', 'fecha_pago', 'monto_principal', 'monto_interes', 'monto_otros', 'observaciones',
-    'usuario', 'estado', 'anulado_at', 'anulado_por', 'motivo_anulacion',
+    'banco_id', 'numero_documento', 'usuario', 'estado', 'anulado_at', 'anulado_por', 'motivo_anulacion',
 ])]
 #[UseFactory(ReciboFactory::class)]
 class Recibo extends Model
@@ -68,6 +68,16 @@ class Recibo extends Model
     public function detalles(): HasMany
     {
         return $this->hasMany(DetallePago::class, 'recibo_id')->orderBy('id');
+    }
+
+    /**
+     * Banco desde el que se realizó el pago.
+     *
+     * @return BelongsTo<Banco, $this>
+     */
+    public function banco(): BelongsTo
+    {
+        return $this->belongsTo(Banco::class, 'banco_id');
     }
 
     /**

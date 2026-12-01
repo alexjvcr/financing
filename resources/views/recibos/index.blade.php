@@ -68,9 +68,9 @@
     <section class="card section-gap">
         <div class="card-header">
             <h2 class="card-title">Recibos <span class="count-badge">{{ $receipts->total() }}</span></h2>
-            <a href="{{ route('prestamos.index') }}" class="btn btn-primary"><x-icon name="plus" /> Registrar recibo</a>
+            <a href="{{ route('recibos.pagos') }}" class="btn btn-primary"><x-icon name="plus" /> Registrar pago</a>
         </div>
-        <p class="pane-note">Para registrar un recibo, abra el sub préstamo y use la pestaña "Registrar recibo".</p>
+        <p class="pane-note">Para registrar un pago use "Pagos de recibos" o la pestaña "Registrar recibo" del sub préstamo.</p>
 
         @if ($receipts->isEmpty())
             <p class="empty">No hay recibos con estos filtros.</p>
@@ -84,6 +84,8 @@
                             <th>Banco / línea</th>
                             <th>Tipo</th>
                             <th>Cuota</th>
+                            <th>Banco del pago</th>
+                            <th>Documento</th>
                             <th class="numeric">Principal</th>
                             <th class="numeric">Interés</th>
                             <th class="numeric">Otros</th>
@@ -101,6 +103,8 @@
                                 <td>{{ $receipt->prestamo->linea->banco?->nombre_banco ?? $receipt->prestamo->linea->nombre }}</td>
                                 <td>{{ $receipt->tipo->code() }}. {{ $receipt->tipo->label() }}</td>
                                 <td>{{ $receipt->numero_cuota ?? '—' }}</td>
+                                <td>{{ $receipt->banco?->nombre_banco ?? '—' }}</td>
+                                <td>{{ $receipt->numero_documento ?? '—' }}</td>
                                 <td class="numeric">{{ number_format($receipt->monto_principal, 2) }}</td>
                                 <td class="numeric">{{ number_format($receipt->monto_interes, 2) }}</td>
                                 <td class="numeric">{{ number_format($receipt->monto_otros, 2) }}</td>

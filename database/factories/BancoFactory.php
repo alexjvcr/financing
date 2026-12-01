@@ -17,6 +17,8 @@ class BancoFactory extends Factory
     {
         return [
             'nombre_banco' => fake()->unique()->company().' Bank',
+            'codigo_banco' => null,
+            'moneda' => 'USD',
         ];
     }
 }

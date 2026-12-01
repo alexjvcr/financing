@@ -38,6 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::get('reportes/{slug}', [ReportController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('reportes.show');
     Route::get('reportes/{slug}/excel', [ReportController::class, 'download'])->where('slug', '[a-z0-9-]+')->name('reportes.excel');
     Route::get('recibos', [ReciboController::class, 'index'])->name('recibos.index');
+    Route::get('recibos/pagos', [ReciboController::class, 'payments'])->name('recibos.pagos');
+    Route::post('recibos', [ReciboController::class, 'storePayment'])->name('recibos.store');
     Route::post('recibos/{recibo}/anular', [ReciboController::class, 'void'])->name('recibos.anular');
     Route::post('prestamos/{prestamo}/revisiones', [RevisionController::class, 'store'])->name('prestamos.revisiones.store');
     Route::post('revisiones/{revision}/anular', [RevisionController::class, 'void'])->name('revisiones.anular');

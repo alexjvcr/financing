@@ -26,7 +26,7 @@ class ReceiptRegistrar
     /**
      * Registra un recibo y su detalle de pago, y actualiza el préstamo y su línea de crédito.
      *
-     * @param  array{tipo: TipoRecibo|string, fecha_pago: Carbon|string, numero_cuota?: int|null, monto_principal?: float|int|string|null, monto_interes?: float|int|string|null, monto_otros?: float|int|string|null, tipo_pago_otros_id?: int|string|null, descripcion_otros?: string|null, observaciones?: string|null}  $data
+     * @param  array{tipo: TipoRecibo|string, fecha_pago: Carbon|string, numero_cuota?: int|null, monto_principal?: float|int|string|null, monto_interes?: float|int|string|null, monto_otros?: float|int|string|null, tipo_pago_otros_id?: int|string|null, descripcion_otros?: string|null, observaciones?: string|null, banco_id?: int|string|null, numero_documento?: string|null}  $data
      *
      * @throws ValidationException
      */
@@ -52,6 +52,8 @@ class ReceiptRegistrar
                 'monto_interes' => $interest,
                 'monto_otros' => $other,
                 'observaciones' => $data['observaciones'] ?? null,
+                'banco_id' => $data['banco_id'] ?? null,
+                'numero_documento' => $data['numero_documento'] ?? null,
                 'usuario' => $user,
                 'estado' => Recibo::STATUS_ACTIVE,
             ]);

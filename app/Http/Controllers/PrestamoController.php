@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TipoRecibo;
+use App\Models\Banco;
 use App\Models\LineaPrestamo;
 use App\Models\Prestamo;
 use App\Models\TipoPago;
@@ -128,9 +129,10 @@ class PrestamoController extends Controller
             'loan' => $prestamo,
             'schedule' => $schedule,
             'next' => $schedule->nextOpenInstallment(),
-            'receipts' => $prestamo->recibos()->get()->sortByDesc(fn ($receipt) => $receipt->fecha_pago->format('Ymd').str_pad((string) $receipt->id, 10, '0', STR_PAD_LEFT))->values(),
+            'receipts' => $prestamo->recibos()->with('banco')->get()->sortByDesc(fn ($receipt) => $receipt->fecha_pago->format('Ymd').str_pad((string) $receipt->id, 10, '0', STR_PAD_LEFT))->values(),
             'revisions' => $prestamo->revisiones()->get()->reverse()->values(),
             'receiptTypes' => TipoRecibo::cases(),
+            'banks' => Banco::orderBy('nombre_banco')->get(),
             'details' => $prestamo->detalles()->with(['tipoPago', 'recibo'])->get(),
             'otherTypes' => TipoPago::where('sistema', false)->orWhere('codigo', TipoPago::OTHER)->orderBy('codigo')->get(),
             'blockers' => $this->deletionBlockers($prestamo),

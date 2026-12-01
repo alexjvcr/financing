@@ -60,7 +60,7 @@ Contrato mínimo para una subclase: implementar `slug()`, `title()`, `descriptio
 | Constante | Visibilidad | Tipo | Contenido |
 |---|---|---|---|
 | `AVAILABLE` | `private` | `array<int, class-string<Report>>` | Reportes listos. Hoy: `[DebtPositionReport::class]`. |
-| `PLANNED` | `private` | `array<int, array{slug, title, description, icon}>` | Reportes anunciados pero sin construir. Hoy: `flujo-efectivo` (Flujo de efectivo proyectado, 13 semanas, icono `trending-up`), `ciclo-conversion-efectivo` (Ciclo de conversión de efectivo, `clock`), `estado-cuenta` (Estado de cuenta, `file-text`) y `alertas-vencimiento` (Alertas de vencimiento, `alert`). |
+| `PLANNED` | `private` | `array<int, array{slug, title, description, icon}>` | Reportes anunciados pero sin construir. Hoy: ninguno (vacío). Los reportes `flujo-efectivo` (`CashFlowReport`), `estado-cuenta` (`AccountStatementReport`), `alertas-vencimiento` (`MaturityAlertsReport`) y `ciclo-conversion-efectivo` (`CashConversionCycleReport`) están en `AVAILABLE`. |
 
 ### Métodos
 

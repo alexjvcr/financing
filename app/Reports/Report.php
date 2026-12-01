@@ -2,6 +2,7 @@
 
 namespace App\Reports;
 
+use App\Models\LineaPrestamo;
 use App\Support\XlsxWriter;
 use Illuminate\Support\Carbon;
 
@@ -65,5 +66,15 @@ abstract class Report
     public function view(): string
     {
         return 'reportes.'.$this->slug();
+    }
+
+    /**
+     * Monedas de las líneas de crédito activas.
+     *
+     * @return array<int, string>
+     */
+    protected function lineCurrencies(): array
+    {
+        return LineaPrestamo::query()->active()->distinct()->orderBy('moneda')->pluck('moneda')->all();
     }
 }

@@ -111,6 +111,7 @@
                                             <input id="{{ $name }}" type="{{ $field['type'] }}" name="{{ $readonly ? '' : $name }}" value="{{ $value }}"
                                                 @isset($field['step']) step="{{ $field['step'] }}" @endisset
                                                 @isset($field['placeholder']) placeholder="{{ $field['placeholder'] }}" @endisset
+                                                @isset($field['maxlength']) maxlength="{{ $field['maxlength'] }}" @endisset
                                                 @readonly($readonly) @disabled($readonly) @required($required)>
                                             @isset($field['suffix'])<span class="affix">{{ $field['suffix'] }}</span>@endisset
                                         </div>

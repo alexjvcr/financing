@@ -19,7 +19,7 @@
         $tabs['revisions'] = ['activity', 'Revisiones ('.$revisions->count().')'];
 
         $activeTab = 'plan';
-        if ($errors->hasAny(['tipo', 'fecha_pago', 'numero_cuota', 'monto_principal', 'monto_interes', 'monto_otros', 'tipo_pago_otros_id', 'descripcion_otros', 'observaciones', 'recibo'])) {
+        if ($errors->hasAny(['tipo', 'fecha_pago', 'numero_cuota', 'monto_principal', 'monto_interes', 'monto_otros', 'tipo_pago_otros_id', 'descripcion_otros', 'observaciones', 'banco_id', 'numero_documento', 'recibo'])) {
             $activeTab = 'receipt';
         } elseif ($errors->hasAny(['fecha_efectiva', 'tasa_interes', 'tasa_spread', 'plazo_restante_meses', 'observacion', 'revision'])) {
             $activeTab = 'revision';
@@ -166,6 +166,19 @@
                         <input id="monto_interes" type="number" step="0.01" min="0" name="monto_interes" value="{{ old('monto_interes') }}">
                     </div>
                     <div class="form-field">
+                        <label for="banco_id">Banco del pago</label>
+                        <select id="banco_id" name="banco_id">
+                            <option value="">Sin indicar</option>
+                            @foreach ($banks as $bank)
+                                <option value="{{ $bank->id }}" @selected((string) old('banco_id', $loan->linea->banco_id) === (string) $bank->id)>{{ $bank->nombre_banco }} ({{ $bank->moneda }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="numero_documento">Número de documento</label>
+                        <input id="numero_documento" type="text" name="numero_documento" maxlength="50" value="{{ old('numero_documento') }}">
+                    </div>
+                    <div class="form-field">
                         <label for="observaciones">Observaciones</label>
                         <input id="observaciones" type="text" name="observaciones" maxlength="255" value="{{ old('observaciones') }}">
                     </div>
@@ -230,7 +243,7 @@
                 <div class="table-wrapper">
                     <table>
                         <thead>
-                            <tr><th>Fecha</th><th>Tipo</th><th>Cuota</th><th class="numeric">Principal</th><th class="numeric">Interés</th><th class="numeric">Otros</th><th class="numeric">Total</th><th>Usuario</th><th class="numeric">Acciones</th></tr>
+                            <tr><th>Fecha</th><th>Tipo</th><th>Cuota</th><th>Banco</th><th>Documento</th><th class="numeric">Principal</th><th class="numeric">Interés</th><th class="numeric">Otros</th><th class="numeric">Total</th><th>Usuario</th><th class="numeric">Acciones</th></tr>
                         </thead>
                         <tbody>
                             @foreach ($receipts as $receipt)
@@ -238,6 +251,8 @@
                                     <td>@fecha($receipt->fecha_pago)</td>
                                     <td>{{ $receipt->tipo->code() }}. {{ $receipt->tipo->label() }}</td>
                                     <td>{{ $receipt->numero_cuota ?? '—' }}</td>
+                                    <td>{{ $receipt->banco?->nombre_banco ?? '—' }}</td>
+                                    <td>{{ $receipt->numero_documento ?? '—' }}</td>
                                     <td class="numeric">{{ number_format($receipt->monto_principal, 2) }}</td>
                                     <td class="numeric">{{ number_format($receipt->monto_interes, 2) }}</td>
                                     <td class="numeric">{{ number_format($receipt->monto_otros, 2) }}</td>

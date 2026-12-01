@@ -14,6 +14,10 @@ final class ReportCatalog
      */
     private const AVAILABLE = [
         DebtPositionReport::class,
+        CashFlowReport::class,
+        AccountStatementReport::class,
+        MaturityAlertsReport::class,
+        CashConversionCycleReport::class,
     ];
 
     /**
@@ -21,12 +25,7 @@ final class ReportCatalog
      *
      * @var array<int, array{slug: string, title: string, description: string, icon: string}>
      */
-    private const PLANNED = [
-        ['slug' => 'flujo-efectivo', 'title' => 'Flujo de efectivo proyectado (13 semanas)', 'description' => 'Servicio de la deuda semana a semana, disponible de las líneas y necesidad de liquidez.', 'icon' => 'trending-up'],
-        ['slug' => 'ciclo-conversion-efectivo', 'title' => 'Ciclo de conversión de efectivo', 'description' => 'Días de inventario, cobro y pago para entender la presión sobre el capital de trabajo.', 'icon' => 'clock'],
-        ['slug' => 'estado-cuenta', 'title' => 'Estado de cuenta', 'description' => 'Movimientos, saldo y plan de pagos de un sub préstamo.', 'icon' => 'file-text'],
-        ['slug' => 'alertas-vencimiento', 'title' => 'Alertas de vencimiento', 'description' => 'Cuotas por vencer y líneas que vencen.', 'icon' => 'alert'],
-    ];
+    private const PLANNED = [];
 
     /**
      * @return array<string, Report>

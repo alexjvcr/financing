@@ -87,7 +87,7 @@ class ReportsTest extends TestCase
         $this->get(route('reportes.excel', 'posicion-deuda'))->assertRedirect(route('login'));
     }
 
-    public function test_the_reports_page_lists_the_ready_report_and_the_announced_ones(): void
+    public function test_the_reports_page_lists_every_report_with_its_links(): void
     {
         $this->get(route('reportes.index'))
             ->assertOk()
@@ -95,8 +95,7 @@ class ReportsTest extends TestCase
             ->assertSee(route('reportes.show', 'posicion-deuda'), false)
             ->assertSee(route('reportes.excel', 'posicion-deuda'), false)
             ->assertSee('Flujo de efectivo proyectado (13 semanas)')
-            ->assertSee('Ciclo de conversión de efectivo')
-            ->assertSee('Pronto');
+            ->assertSee(route('reportes.show', 'ciclo-conversion-efectivo'), false);
     }
 
     public function test_the_menu_has_a_reports_submenu_with_the_active_report_highlighted(): void
@@ -105,29 +104,26 @@ class ReportsTest extends TestCase
 
         $this->assertStringContainsString('href="'.route('reportes.index').'"', $content);
         $this->assertMatchesRegularExpression('/class="nav-link nav-sub is-active">\s*<svg.*?<\/svg>\s*Posición consolidada de deuda/s', $content);
-        $this->assertMatchesRegularExpression('/class="nav-link nav-sub is-disabled"[^>]*>\s*<svg.*?<\/svg>\s*Flujo de efectivo proyectado/s', $content);
+        $this->assertMatchesRegularExpression('/class="nav-link nav-sub ">\s*<svg.*?<\/svg>\s*Ciclo de conversión de efectivo/s', $content);
+        $this->assertMatchesRegularExpression('/class="nav-link nav-sub ">\s*<svg.*?<\/svg>\s*Alertas de vencimiento/s', $content);
     }
 
-    public function test_the_catalog_puts_ready_reports_first_and_only_ready_ones_can_be_found(): void
+    public function test_the_catalog_lists_the_ready_reports_and_only_those_can_be_found(): void
     {
         $menu = ReportCatalog::menu();
 
-        $this->assertSame('posicion-deuda', $menu[0]['slug']);
-        $this->assertTrue($menu[0]['available']);
-        $this->assertSame(['flujo-efectivo', 'ciclo-conversion-efectivo', 'estado-cuenta', 'alertas-vencimiento'], array_column(array_slice($menu, 1), 'slug'));
-        $this->assertNotContains(true, array_column(array_slice($menu, 1), 'available'));
+        $this->assertSame(['posicion-deuda', 'flujo-efectivo', 'estado-cuenta', 'alertas-vencimiento', 'ciclo-conversion-efectivo'], array_column($menu, 'slug'));
+        $this->assertNotContains(false, array_column($menu, 'available'));
 
         $this->assertNotNull(ReportCatalog::find('posicion-deuda'));
-        $this->assertNull(ReportCatalog::find('flujo-efectivo'));
+        $this->assertNotNull(ReportCatalog::find('ciclo-conversion-efectivo'));
         $this->assertNull(ReportCatalog::find('no-existe'));
     }
 
-    public function test_unknown_and_announced_reports_return_not_found(): void
+    public function test_unknown_reports_return_not_found(): void
     {
-        foreach (['no-existe', 'flujo-efectivo'] as $slug) {
-            $this->get(route('reportes.show', $slug))->assertNotFound();
-            $this->get(route('reportes.excel', $slug))->assertNotFound();
-        }
+        $this->get(route('reportes.show', 'no-existe'))->assertNotFound();
+        $this->get(route('reportes.excel', 'no-existe'))->assertNotFound();
     }
 
     public function test_the_position_is_grouped_by_bank_with_debt_available_and_utilization(): void

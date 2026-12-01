@@ -339,11 +339,11 @@ class PrestamoScreensTest extends TestCase
     {
         $content = $this->get(route('dashboard'))->assertOk()->getContent();
 
-        foreach (['Flujo de efectivo proyectado (13 semanas)', 'Ciclo de conversión de efectivo', 'Estado de cuenta', 'Alertas de vencimiento', 'Roles y permisos', 'Auditoría'] as $label) {
+        foreach (['Roles y permisos', 'Auditoría'] as $label) {
             $this->assertMatchesRegularExpression('/class="nav-link (?:nav-sub )?is-disabled"[^>]*>\s*<svg.*?<\/svg>\s*'.preg_quote($label, '/').'\s*<span class="nav-badge">Pronto<\/span>/s', $content, "{$label} should be a disabled menu item.");
         }
 
-        $this->assertSame(6, substr_count($content, '<span class="nav-badge">Pronto</span>'));
+        $this->assertSame(2, substr_count($content, '<span class="nav-badge">Pronto</span>'));
         $this->assertStringNotContainsString('href="#"', $content);
     }
 

@@ -73,6 +73,8 @@ Catálogo de bancos (creada por migración; permite agrupar el disponible por ba
 |---|---|---|---|
 | `id` | bigint | No | **PK** |
 | `nombre_banco` | nvarchar(255) | No | Nombre |
+| `codigo_banco` | char(20) | Sí | Código del banco |
+| `moneda` | char(5) | No (def. `USD`) | `USD`, `EUR` o `COL` |
 | `created_at`, `updated_at` | datetime | Sí | |
 
 ### `lineas_tipo_tasas`
@@ -162,6 +164,8 @@ Cada cambio del valor `base` de un tipo de tasa.
 | `monto_principal`, `monto_interes` | decimal(18,2) | No (def. 0) | Montos aplicados |
 | `monto_otros` | decimal(18,2) | No (def. 0) | Otros rubros (comisiones…); **no** afectan el saldo |
 | `observaciones` | nvarchar(255) | Sí | |
+| `banco_id` | bigint | Sí | **FK** → `lineas_bancos`: banco desde el que se realizó el pago |
+| `numero_documento` | nvarchar(50) | Sí | Número de documento del pago (transferencia, cheque…) |
 | `usuario` | nvarchar(255) | No | Quién registró (correo de AD) |
 | `estado` | nvarchar(15) | No (def. `ACTIVO`) | `ACTIVO` / `ANULADO` |
 | `anulado_at` | datetime | Sí | **Auditoría**: fecha y hora de la anulación |
@@ -259,6 +263,8 @@ Orden de ejecución (carpeta `database/migrations`):
 | `…191121_add_disponible_to_lineas_prestamos_table` | Agrega `lineas_prestamos.disponible` y lo calcula para las líneas existentes |
 | `2026_11_19_232725_add_anulado_por_to_recibos_and_revisiones` | Agrega `anulado_por` a `recibos` y `anulado_por` + `motivo_anulacion` a `prestamo_revisiones` |
 | `2026_11_19_235955_add_calculation_conditions_to_lineas_and_prestamos` | Agrega `meses_gracia` y `porcentaje_global` a `lineas_prestamos` y las condiciones de cálculo opcionales (todas nulas) a `prestamos` |
+| `2026_12_01_155203_add_codigo_banco_and_moneda_to_lineas_bancos_table` | Agrega `lineas_bancos.codigo_banco` char(20) nulo y `moneda` char(5) (def. `USD`) |
+| `2026_12_01_155204_add_banco_and_numero_documento_to_recibos_table` | Agrega `recibos.banco_id` (FK nula a `lineas_bancos`) y `recibos.numero_documento` |
 
 > `planpagos` y `bitacora_cambio_tasas` no tienen migración: ya existían y no se tocan.
 > `migrate --pretend` muestra `CREATE TABLE` para las tablas preexistentes porque no ejecuta las consultas de existencia; en la ejecución real se omiten.

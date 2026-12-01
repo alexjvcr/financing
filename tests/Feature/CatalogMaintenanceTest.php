@@ -66,10 +66,15 @@ class CatalogMaintenanceTest extends TestCase
 
     public function test_bank_crud(): void
     {
-        $this->post(route('bancos.store'), ['nombre_banco' => 'BCT'])->assertRedirect(route('bancos.index'));
+        $this->post(route('bancos.store'), ['nombre_banco' => 'BCT', 'codigo_banco' => 'BCT-001', 'moneda' => 'EUR'])->assertRedirect(route('bancos.index'));
         $bank = Banco::firstOrFail();
+        $this->assertSame('BCT-001', $bank->codigo_banco);
+        $this->assertSame('EUR', $bank->moneda);
 
-        $this->put(route('bancos.update', $bank->id), ['nombre_banco' => 'BCT Dólares'])->assertRedirect(route('bancos.index'));
+        $this->post(route('bancos.store'), ['nombre_banco' => 'X', 'moneda' => 'XYZ'])->assertSessionHasErrors('moneda');
+        $this->post(route('bancos.store'), ['nombre_banco' => 'X', 'codigo_banco' => str_repeat('A', 21), 'moneda' => 'USD'])->assertSessionHasErrors('codigo_banco');
+
+        $this->put(route('bancos.update', $bank->id), ['nombre_banco' => 'BCT Dólares', 'moneda' => 'USD'])->assertRedirect(route('bancos.index'));
         $this->assertSame('BCT Dólares', $bank->fresh()->nombre_banco);
 
         $this->delete(route('bancos.destroy', $bank->id))->assertRedirect(route('bancos.index'));
